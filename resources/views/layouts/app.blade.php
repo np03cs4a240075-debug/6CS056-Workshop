@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,12 +16,31 @@
         nav {
             background: #263445;
             padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
         }
 
         nav a {
             color: white;
             text-decoration: none;
-            margin-right: 20px;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        nav form {
+            margin: 0;
+        }
+
+        nav button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            cursor: pointer;
+            border-radius: 4px;
         }
 
         main {
@@ -45,12 +63,14 @@
 
 <body>
 
-    @include('partials.navbar')
+    {{-- Navbar --}}
+    @include('components.navbar')
 
     <main>
         @yield('content')
     </main>
 
+    {{-- Footer --}}
     @include('partials.footer')
 
 </body>
