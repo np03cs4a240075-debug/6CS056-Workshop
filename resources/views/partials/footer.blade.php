@@ -1,4 +1,3 @@
-
 <footer>
-    <p>&copy; {{ date('Y') }} Student Management System. All Rights Reserved.</p>
+    <p>&copy; {{ date('Y') }} Student Management System. All rights reserved.</p>
 </footer>

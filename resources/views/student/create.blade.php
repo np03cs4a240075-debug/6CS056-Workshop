@@ -1,16 +1,20 @@
-
 @extends('layouts.app')
 
-@section('title', 'Create Student')
+@section('title', 'Add Student')
 
 @section('content')
+<div class="page-heading">
+    <div>
+        <h1>Add New Student</h1>
+        <p class="subtitle">Enter the student's information below.</p>
+    </div>
+    <a href="{{ route('students.index') }}" class="btn btn-secondary">Back to Students</a>
+</div>
 
-    <h1>Create Student</h1>
-
+<div class="form-card">
     @if($errors->any())
-        <div style="color:red;">
-            <h3>Please fix the following errors:</h3>
-
+        <div class="alert alert-error">
+            <strong>Please fix the following errors:</strong>
             <ul>
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -22,32 +26,42 @@
     <form action="{{ route('students.store') }}" method="POST">
         @csrf
 
-        <label>Name</label>
-        <input type="text" name="name" value="{{ old('name') }}">
-        <br><br>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input id="name" type="text" name="name"
+                       value="{{ old('name') }}" placeholder="Student name" required>
+            </div>
 
-        <label>Email</label>
-        <input type="email" name="email" value="{{ old('email') }}">
-        <br><br>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input id="email" type="email" name="email"
+                       value="{{ old('email') }}" placeholder="student@example.com" required>
+            </div>
 
-        <label>Phone</label>
-        <input type="text" name="phone" value="{{ old('phone') }}">
-        <br><br>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input id="phone" type="text" name="phone"
+                       value="{{ old('phone') }}" placeholder="Phone number">
+            </div>
 
-        <label>Address</label>
-        <textarea name="address">{{ old('address') }}</textarea>
-        <br><br>
+            <div class="form-group">
+                <label for="date_of_birth">Date of Birth</label>
+                <input id="date_of_birth" type="date" name="date_of_birth"
+                       value="{{ old('date_of_birth') }}">
+            </div>
 
-        <label>Date of Birth</label>
-        <input type="date" name="date_of_birth"
-               value="{{ old('date_of_birth') }}">
-        <br><br>
+            <div class="form-group full-width">
+                <label for="address">Address</label>
+                <textarea id="address" name="address"
+                          placeholder="Enter student's address">{{ old('address') }}</textarea>
+            </div>
+        </div>
 
-        <button type="submit">Create Student</button>
+        <div class="form-actions">
+            <button type="submit" class="btn">Save Student</button>
+            <a href="{{ route('students.index') }}" class="btn btn-secondary">Cancel</a>
+        </div>
     </form>
-
-    <br>
-
-    <a href="{{ route('students.index') }}">Back to Students</a>
-
+</div>
 @endsection

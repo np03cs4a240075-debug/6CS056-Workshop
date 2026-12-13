@@ -8,10 +8,57 @@ use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
+    // Display student page
     public function index()
     {
-        return view('student.list', [
-            'students' => Student::all(),
+        return view('student.list');
+    }
+
+    // Workshop 5: Student Search and Pagination
+    public function data(Request $request)
+    {
+        $search = $request->query('search', '');
+
+        $perPage = 10;
+
+        $query = Student::query();
+
+        // Search students by name, email, phone or address
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%");
+            });
+        }
+
+        $total = $query->count();
+
+        $lastPage = max(1, (int) ceil($total / $perPage));
+
+        $currentPage = max(
+            1,
+            min($request->integer('page', 1), $lastPage)
+        );
+
+        $students = $query
+            ->orderBy('id')
+            ->skip(($currentPage - 1) * $perPage)
+            ->take($perPage)
+            ->get([
+                'id',
+                'name',
+                'email',
+                'phone',
+                'address',
+                'date_of_birth'
+            ]);
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => $currentPage,
+            'last_page' => $lastPage
         ]);
     }
 
@@ -28,7 +75,10 @@ class StudentController extends Controller
 
         return redirect()
             ->route('students.index')
-            ->with('success', "Student {$student->name} created successfully!");
+            ->with(
+                'success',
+                "Student {$student->name} created successfully!"
+            );
     }
 
     public function show(Student $student)
@@ -70,7 +120,7 @@ class StudentController extends Controller
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('students')->ignore($student?->id),
+                Rule::unique('students')->ignore($student?->id)
             ],
 
             'phone' => 'required|string|max:20',

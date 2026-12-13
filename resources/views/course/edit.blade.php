@@ -1,15 +1,20 @@
-
 @extends('layouts.app')
 
 @section('title', 'Edit Course')
 
 @section('content')
+<div class="page-heading">
+    <div>
+        <h1>Edit Course</h1>
+        <p class="subtitle">Update course information.</p>
+    </div>
+    <a href="{{ route('courses.index') }}" class="btn btn-secondary">Back to Courses</a>
+</div>
 
-    <h1>Edit Course</h1>
-
+<div class="form-card">
     @if($errors->any())
-        <div style="color:red;">
-            <h3>Please fix the following errors:</h3>
+        <div class="alert alert-error">
+            <strong>Please fix the following errors:</strong>
             <ul>
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -22,44 +27,52 @@
         @csrf
         @method('PUT')
 
-        <label>Course Name</label>
-        <input type="text" name="name"
-               value="{{ old('name', $course->name) }}">
-        <br><br>
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label for="name">Course Name</label>
+                <input id="name" type="text" name="name"
+                       value="{{ old('name', $course->name) }}" required>
+            </div>
 
-        <label>Description</label>
-        <textarea name="description">{{ old('description', $course->description) }}</textarea>
-        <br><br>
+            <div class="form-group full-width">
+                <label for="description">Description</label>
+                <textarea id="description" name="description">{{ old('description', $course->description) }}</textarea>
+            </div>
 
-        <label>Duration (Weeks)</label>
-        <input type="number" name="duration"
-               value="{{ old('duration', $course->duration) }}">
-        <br><br>
+            <div class="form-group">
+                <label for="duration">Duration (Weeks)</label>
+                <input id="duration" type="number" name="duration"
+                       value="{{ old('duration', $course->duration) }}" min="1">
+            </div>
 
-        <label>Fee</label>
-        <input type="number" step="0.01" name="fee"
-               value="{{ old('fee', $course->fee) }}">
-        <br><br>
+            <div class="form-group">
+                <label for="fee">Fee</label>
+                <input id="fee" type="number" step="0.01" name="fee"
+                       value="{{ old('fee', $course->fee) }}" min="0">
+            </div>
 
-        <label>Difficulty</label>
-        <select name="difficulty">
-            <option value="Easy" {{ old('difficulty', $course->difficulty) == 'Easy' ? 'selected' : '' }}>Easy</option>
-            <option value="Medium" {{ old('difficulty', $course->difficulty) == 'Medium' ? 'selected' : '' }}>Medium</option>
-            <option value="Hard" {{ old('difficulty', $course->difficulty) == 'Hard' ? 'selected' : '' }}>Hard</option>
-        </select>
-        <br><br>
+            <div class="form-group">
+                <label for="difficulty">Difficulty</label>
+                <select id="difficulty" name="difficulty">
+                    <option value="Easy" {{ old('difficulty', $course->difficulty) == 'Easy' ? 'selected' : '' }}>Easy</option>
+                    <option value="Medium" {{ old('difficulty', $course->difficulty) == 'Medium' ? 'selected' : '' }}>Medium</option>
+                    <option value="Hard" {{ old('difficulty', $course->difficulty) == 'Hard' ? 'selected' : '' }}>Hard</option>
+                </select>
+            </div>
 
-        <label>Active</label>
-        <select name="is_active">
-            <option value="1" {{ old('is_active', (int)$course->is_active) == 1 ? 'selected' : '' }}>Yes</option>
-            <option value="0" {{ old('is_active', (int)$course->is_active) == 0 ? 'selected' : '' }}>No</option>
-        </select>
-        <br><br>
+            <div class="form-group">
+                <label for="is_active">Course Status</label>
+                <select id="is_active" name="is_active">
+                    <option value="1" {{ (string)old('is_active', (int)$course->is_active) === '1' ? 'selected' : '' }}>Active</option>
+                    <option value="0" {{ (string)old('is_active', (int)$course->is_active) === '0' ? 'selected' : '' }}>Inactive</option>
+                </select>
+            </div>
+        </div>
 
-        <button type="submit">Update Course</button>
+        <div class="form-actions">
+            <button type="submit" class="btn">Update Course</button>
+            <a href="{{ route('courses.index') }}" class="btn btn-secondary">Cancel</a>
+        </div>
     </form>
-
-    <br>
-    <a href="{{ route('courses.index') }}">Back to Courses</a>
-
+</div>
 @endsection

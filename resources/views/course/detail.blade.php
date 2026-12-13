@@ -1,30 +1,61 @@
-
 @extends('layouts.app')
 
 @section('title', 'Course Details')
 
 @section('content')
+<div class="page-heading">
+    <div>
+        <h1>Course Details</h1>
+        <p class="subtitle">View complete course information.</p>
+    </div>
+    <a href="{{ route('courses.index') }}" class="btn btn-secondary">Back to Courses</a>
+</div>
 
-    <h1>Course Details</h1>
+<div class="detail-card">
+    <div class="detail-grid">
+        <div class="detail-item">
+            <small>Course ID</small>
+            <strong>{{ $course->id }}</strong>
+        </div>
 
-    @if(session('success'))
-        <p style="color:green;">
-            {{ session('success') }}
-        </p>
-    @endif
+        <div class="detail-item">
+            <small>Course Name</small>
+            <strong>{{ $course->name }}</strong>
+        </div>
 
-    <p><strong>ID:</strong> {{ $course->id }}</p>
-    <p><strong>Name:</strong> {{ $course->name }}</p>
-    <p><strong>Description:</strong> {{ $course->description }}</p>
-    <p><strong>Duration:</strong> {{ $course->duration }} weeks</p>
-    <p><strong>Fee:</strong> {{ $course->fee }}</p>
-    <p><strong>Difficulty:</strong> {{ $course->difficulty }}</p>
-    <p><strong>Active:</strong> {{ $course->is_active ? 'Yes' : 'No' }}</p>
+        <div class="detail-item">
+            <small>Duration</small>
+            <strong>{{ $course->duration }} weeks</strong>
+        </div>
 
-    <a href="{{ route('courses.edit', $course->id) }}">Edit Course</a>
+        <div class="detail-item">
+            <small>Fee</small>
+            <strong>{{ number_format((float)$course->fee, 2) }}</strong>
+        </div>
 
-    <br><br>
+        <div class="detail-item">
+            <small>Difficulty</small>
+            <strong>{{ $course->difficulty }}</strong>
+        </div>
 
-    <a href="{{ route('courses.index') }}">Back to Courses</a>
+        <div class="detail-item">
+            <small>Status</small>
+            @if($course->is_active)
+                <span class="badge badge-active">Active</span>
+            @else
+                <span class="badge badge-inactive">Inactive</span>
+            @endif
+        </div>
 
+        <div class="detail-item" style="grid-column: 1 / -1;">
+            <small>Description</small>
+            <strong>{{ $course->description ?: 'No description provided.' }}</strong>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a href="{{ route('courses.edit', $course->id) }}" class="btn">Edit Course</a>
+        <a href="{{ route('courses.index') }}" class="btn btn-secondary">Back</a>
+    </div>
+</div>
 @endsection

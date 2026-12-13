@@ -1,32 +1,57 @@
-
 @extends('layouts.app')
 
 @section('title', 'Student Details')
 
 @section('content')
+<div class="page-heading">
+    <div>
+        <h1>Student Details</h1>
+        <p class="subtitle">View complete student information.</p>
+    </div>
+    <a href="{{ route('students.index') }}" class="btn btn-secondary">Back to Students</a>
+</div>
 
-    <h1>Student Details</h1>
+<div class="detail-card">
+    <div class="detail-grid">
+        <div class="detail-item">
+            <small>Student ID</small>
+            <strong>{{ $student->id }}</strong>
+        </div>
 
-    @if(session('success'))
-        <x-alert>
-            {{ session('success') }}
-        </x-alert>
-    @endif
+        <div class="detail-item">
+            <small>Full Name</small>
+            <strong>{{ $student->name }}</strong>
+        </div>
 
-    <p><strong>ID:</strong> {{ $student->id }}</p>
-    <p><strong>Name:</strong> {{ $student->name }}</p>
-    <p><strong>Email:</strong> {{ $student->email }}</p>
-    <p><strong>Phone:</strong> {{ $student->phone }}</p>
-    <p><strong>Address:</strong> {{ $student->address }}</p>
-    <p><strong>Date of Birth:</strong> {{ $student->date_of_birth?->format('Y-m-d') }}</p>
-    <p><strong>Age:</strong> {{ $student->age }} years</p>
+        <div class="detail-item">
+            <small>Email Address</small>
+            <strong>{{ $student->email }}</strong>
+        </div>
 
-    <br>
+        <div class="detail-item">
+            <small>Phone Number</small>
+            <strong>{{ $student->phone ?: 'Not provided' }}</strong>
+        </div>
 
-    <a href="{{ route('students.edit', $student->id) }}">Edit Student</a>
+        <div class="detail-item">
+            <small>Date of Birth</small>
+            <strong>{{ $student->date_of_birth?->format('Y-m-d') ?? 'Not provided' }}</strong>
+        </div>
 
-    <br><br>
+        <div class="detail-item">
+            <small>Age</small>
+            <strong>{{ $student->age ?? 'Not available' }} years</strong>
+        </div>
 
-    <a href="{{ route('students.index') }}">Back to Students</a>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+            <small>Address</small>
+            <strong>{{ $student->address ?: 'Not provided' }}</strong>
+        </div>
+    </div>
 
+    <div class="form-actions">
+        <a href="{{ route('students.edit', $student->id) }}" class="btn">Edit Student</a>
+        <a href="{{ route('students.index') }}" class="btn btn-secondary">Back</a>
+    </div>
+</div>
 @endsection
