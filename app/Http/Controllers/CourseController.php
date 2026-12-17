@@ -8,13 +8,10 @@ use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
+    // Display all courses to all users
     public function index()
     {
-        if (auth()->user()->role === 'admin') {
-            $courses = Course::all();
-        } else {
-            $courses = auth()->user()->courses;
-        }
+        $courses = Course::orderBy('id', 'asc')->get();
 
         return view('course.list', compact('courses'));
     }
@@ -24,15 +21,8 @@ class CourseController extends Controller
     {
         $search = $request->query('search', '');
 
-        if (auth()->user()->role === 'admin') {
-            $query = Course::query();
-        } else {
-            $query = auth()->user()->courses();
-        }
-
-        $courses = $query
-            ->where('name', 'like', '%' . $search . '%')
-            ->orderBy('id')
+        $courses = Course::where('name', 'like', '%' . $search . '%')
+            ->orderBy('id', 'asc')
             ->get([
                 'id',
                 'name',
@@ -45,11 +35,13 @@ class CourseController extends Controller
         return response()->json($courses);
     }
 
+    // Display course creation form
     public function create()
     {
         return view('course.create');
     }
 
+    // Store a new course
     public function store(Request $request)
     {
         $validated = $request->validate($this->rules());
@@ -61,13 +53,15 @@ class CourseController extends Controller
             ->with('success', 'Course added successfully!');
     }
 
-    public function show(Course $course)
-    {
-        Gate::authorize('manage-course', $course);
+    // Display course details
+    
+     public function show(Course $course)
+     {
+    return view('course.detail', compact('course'));
+     }
 
-        return view('course.detail', compact('course'));
-    }
 
+    // Display course edit form
     public function edit(Course $course)
     {
         Gate::authorize('manage-course', $course);
@@ -75,6 +69,7 @@ class CourseController extends Controller
         return view('course.edit', compact('course'));
     }
 
+    // Update course
     public function update(Request $request, Course $course)
     {
         Gate::authorize('manage-course', $course);
@@ -88,6 +83,7 @@ class CourseController extends Controller
             ->with('success', 'Course updated successfully!');
     }
 
+    // Delete course
     public function destroy(Course $course)
     {
         Gate::authorize('manage-course', $course);
@@ -99,6 +95,7 @@ class CourseController extends Controller
             ->with('success', 'Course deleted successfully!');
     }
 
+    // Course validation rules
     private function rules(): array
     {
         return [
