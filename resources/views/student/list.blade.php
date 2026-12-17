@@ -1,60 +1,104 @@
 
-
 @extends('layouts.app')
 
-@section('title', 'Student List')
+@section('title', 'Students')
 
 @section('content')
 
-<h1>Student List</h1>
+<div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 
-<a href="{{ route('students.create') }}">Add New Student</a>
+    <div>
+        <p class="text-sm font-semibold uppercase tracking-wider text-indigo-600">
+            Student Management
+        </p>
 
-<br><br>
+        <h1 class="mt-1 text-3xl font-bold text-slate-900">
+            Students
+        </h1>
 
-@if(session('success'))
-    <x-alert>{{ session('success') }}</x-alert>
-@endif
+        <p class="mt-2 text-sm text-slate-500">
+            View, search and manage student records.
+        </p>
+    </div>
 
-<label for="student-search">Search Students:</label>
+    <a href="{{ route('students.create') }}"
+       class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+        + Add New Student
+    </a>
 
-<input
-    type="text"
-    id="student-search"
-    placeholder="Search by name, email, phone or address..."
->
+</div>
 
-<br><br>
+<div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
 
-<table border="1" cellpadding="10">
+    <div class="mb-5">
+        <label for="student-search" class="mb-2 block text-sm font-semibold text-slate-700">
+            Search Students
+        </label>
 
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Address</th>
-            <th>Date of Birth</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+        <input
+            type="text"
+            id="student-search"
+            placeholder="Search by name, email, phone or address..."
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 sm:max-w-md"
+        >
+    </div>
 
-    <tbody id="student-table-body">
-        <tr>
-            <td colspan="7">Loading students...</td>
-        </tr>
-    </tbody>
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
 
-</table>
+        <table class="w-full min-w-[850px] divide-y divide-slate-200 text-left text-sm">
 
-<br>
+            <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                <tr>
+                    <th class="px-4 py-4 font-semibold">ID</th>
+                    <th class="px-4 py-4 font-semibold">Name</th>
+                    <th class="px-4 py-4 font-semibold">Email</th>
+                    <th class="px-4 py-4 font-semibold">Phone</th>
+                    <th class="px-4 py-4 font-semibold">Address</th>
+                    <th class="px-4 py-4 font-semibold">Date of Birth</th>
+                    <th class="px-4 py-4 font-semibold">Actions</th>
+                </tr>
+            </thead>
 
-<button type="button" id="previous-page">Previous</button>
+            <tbody id="student-table-body" class="divide-y divide-slate-100 bg-white">
+                <tr>
+                    <td colspan="7" class="px-4 py-8 text-center text-slate-500">
+                        Loading students...
+                    </td>
+                </tr>
+            </tbody>
 
-<span id="page-info">Page 1 of 1</span>
+        </table>
+    </div>
 
-<button type="button" id="next-page">Next</button>
+    <div class="mt-5 flex flex-col items-center justify-between gap-4 sm:flex-row">
+
+        <p id="page-info" class="text-sm text-slate-500">
+            Page 1 of 1
+        </p>
+
+        <div class="flex gap-2">
+
+            <button
+                type="button"
+                id="previous-page"
+                disabled
+                class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">
+                Previous
+            </button>
+
+            <button
+                type="button"
+                id="next-page"
+                disabled
+                class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">
+                Next
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
 
 @endsection
 
@@ -72,6 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const dataUrl = @json(route('students.data'));
     const baseUrl = @json(url('/students'));
+    const csrfToken = @json(csrf_token());
 
     let currentStudentPage = 1;
     let lastStudentPage = 1;
@@ -80,12 +125,36 @@ document.addEventListener('DOMContentLoaded', function () {
     let studentController;
 
     function addCell(row, value) {
-
         const cell = document.createElement('td');
 
+        cell.className = 'px-4 py-4 text-slate-600';
         cell.textContent = value ?? '';
 
         row.appendChild(cell);
+    }
+
+    function showMessage(message) {
+        tableBody.replaceChildren();
+
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+
+        cell.colSpan = 7;
+        cell.className = 'px-4 py-8 text-center text-slate-500';
+        cell.textContent = message;
+
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+    }
+
+    function createActionLink(text, url, className) {
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.textContent = text;
+        link.className = className;
+
+        return link;
     }
 
     function renderStudents(students) {
@@ -93,22 +162,15 @@ document.addEventListener('DOMContentLoaded', function () {
         tableBody.replaceChildren();
 
         if (students.length === 0) {
-
-            const row = document.createElement('tr');
-            const cell = document.createElement('td');
-
-            cell.colSpan = 7;
-            cell.textContent = 'No students found.';
-
-            row.appendChild(cell);
-            tableBody.appendChild(row);
-
+            showMessage('No students found.');
             return;
         }
 
         students.forEach(student => {
 
             const row = document.createElement('tr');
+
+            row.className = 'transition hover:bg-slate-50';
 
             addCell(row, student.id);
             addCell(row, student.name);
@@ -119,29 +181,33 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const actions = document.createElement('td');
 
-            const view = document.createElement('a');
+            actions.className = 'whitespace-nowrap px-4 py-4';
 
-            view.href = `${baseUrl}/${student.id}`;
-            view.textContent = 'View';
+            const view = createActionLink(
+                'View',
+                `${baseUrl}/${student.id}`,
+                'mr-3 font-semibold text-indigo-600 hover:text-indigo-800'
+            );
 
-            const edit = document.createElement('a');
+            const edit = createActionLink(
+                'Edit',
+                `${baseUrl}/${student.id}/edit`,
+                'mr-3 font-semibold text-amber-600 hover:text-amber-800'
+            );
 
-            edit.href = `${baseUrl}/${student.id}/edit`;
-            edit.textContent = 'Edit';
-
-            actions.append(view, ' | ', edit, ' | ');
+            actions.append(view, edit);
 
             const form = document.createElement('form');
 
             form.action = `${baseUrl}/${student.id}`;
             form.method = 'POST';
-            form.style.display = 'inline';
+            form.className = 'inline';
 
             const csrf = document.createElement('input');
 
             csrf.type = 'hidden';
             csrf.name = '_token';
-            csrf.value = @json(csrf_token());
+            csrf.value = csrfToken;
 
             const method = document.createElement('input');
 
@@ -153,6 +219,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             button.type = 'submit';
             button.textContent = 'Delete';
+            button.className = 'font-semibold text-red-600 hover:text-red-800';
 
             button.addEventListener('click', function (event) {
 
@@ -165,7 +232,6 @@ document.addEventListener('DOMContentLoaded', function () {
             form.append(csrf, method, button);
 
             actions.appendChild(form);
-
             row.appendChild(actions);
 
             tableBody.appendChild(row);
@@ -225,16 +291,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             console.error(error);
 
-            tableBody.replaceChildren();
-
-            const row = document.createElement('tr');
-            const cell = document.createElement('td');
-
-            cell.colSpan = 7;
-            cell.textContent = 'Error loading students. Please try again.';
-
-            row.appendChild(cell);
-            tableBody.appendChild(row);
+            showMessage('Error loading students. Please try again.');
         }
     }
 
